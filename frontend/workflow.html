@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetaBot2 — System Workflow</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: #0d1117;
+    color: #c9d1d9;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    padding: 40px;
+    min-height: 100vh;
+  }
+  h1 {
+    font-size: 28px;
+    color: #58a6ff;
+    border-bottom: 2px solid #21262d;
+    padding-bottom: 16px;
+    margin-bottom: 32px;
+  }
+  h2 {
+    font-size: 18px;
+    color: #f0883e;
+    margin: 40px 0 20px 0;
+    padding: 8px 16px;
+    background: #161b22;
+    border-left: 3px solid #f0883e;
+    border-radius: 0 8px 8px 0;
+  }
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    align-items: center;
+    margin: 20px 0;
+    padding: 24px;
+    background: #161b22;
+    border-radius: 12px;
+    border: 1px solid #21262d;
+  }
+  .box {
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-align: center;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+  .arrow {
+    color: #8b949e;
+    font-size: 20px;
+    margin: 0 8px;
+    flex-shrink: 0;
+  }
+  .frontend { background:#1a3a2a; color:#3fb950; border:1px solid #3fb950; }
+  .core { background:#1a2a3a; color:#58a6ff; border:1px solid #58a6ff; }
+  .collector { background:#2a1a3a; color:#bc8cff; border:1px solid #bc8cff; }
+  .provider { background:#3a1a1a; color:#f85149; border:1px solid #f85149; }
+  .db { background:#3a2a1a; color:#d2991d; border:1px solid #d2991d; }
+  .decision { background:#1a3a3a; color:#39d2c0; border:1px solid #39d2c0; }
+  .done { opacity:0.7; }
+  .todo { outline: 2px dashed #f85149; outline-offset: 2px; }
+  .label {
+    font-size: 11px;
+    color: #8b949e;
+    text-align: center;
+    margin-top: 6px;
+  }
+  .phase {
+    background: #0d1117;
+    border: 2px solid #30363d;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+  }
+  .phase-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .badge-done { background:#1a3a2a; color:#3fb950; }
+  .badge-todo { background:#3a1a1a; color:#f85149; }
+  .badge-partial { background:#3a2a1a; color:#d2991d; }
+  .matrix {
+    display: grid;
+    grid-template-columns: 120px 1fr 1fr;
+    gap: 1px;
+    background: #21262d;
+    border-radius: 8px;
+    overflow: hidden;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  .matrix > div {
+    padding: 10px 14px;
+    background: #161b22;
+  }
+  .matrix .header {
+    background: #21262d;
+    font-weight: 700;
+    color: #f0883e;
+    font-size: 12px;
+    text-transform: uppercase;
+  }
+  .step-list {
+    list-style: none;
+    padding-left: 0;
+  }
+  .step-list li {
+    padding: 6px 0;
+    font-size: 13px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .step-list li::before {
+    content: attr(data-step);
+    font-size: 11px;
+    color: #58a6ff;
+    min-width: 24px;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+  }
+  .dot-green { background:#3fb950; }
+  .dot-red { background:#f85149; }
+  .dot-yellow { background:#d2991d; }
+</style>
+</head>
+<body>
+
+<h1>🔄 MetaBot2 — Complete System Workflow</h1>
+
+<!-- ═══════════════════════════════════════════════ -->
+<h2>📌 1. LOGIN FLOW</h2>
+
+<h3 style="color:#bc8cff;font-size:15px;margin:16px 0 8px;">Huay Login (web_agent=huay)</h3>
+<div class="flow">
+  <div class="box frontend">Frontend<br><span class="label">login form</span></div>
+  <span class="arrow">→</span>
+  <div class="box core">Core<br><span class="label">auth.controller</span></div>
+  <span class="arrow">→</span>
+  <div class="box core">bcrypt<br>compare ✅</div>
+  <span class="arrow">→</span>
+  <div class="box collector">CollectorSexy<br><span class="label">/internal/login</span></div>
+  <span class="arrow">→</span>
+  <div class="box provider">loginSexy<br><span class="label">3-step HTTP+Puppeteer</span></div>
+  <span class="arrow">→</span>
+  <div class="box db">UserSession<br><span class="label">jsessionid_enc</span></div>
+</div>
+
+<div class="flow" style="margin-top:8px; border-top:1px dashed #30363d; padding-top:16px;">
+  <div class="box frontend">Frontend</div>
+  <span class="arrow">→</span>
+  <div class="box core">Core</div>
+  <span class="arrow">→</span>
+  <div class="box collector todo">CollectorCasino<br><span class="label">/internal/login ❌</span></div>
+  <span class="arrow">→</span>
+  <div class="box provider">loginCasino<br><span class="label">HTTP → JWT bearer</span></div>
+  <span class="arrow">→</span>
+  <div class="box db todo">UserSession<br><span class="label">bearer_enc ❌</span></div>
+</div>
+
+<h3 style="color:#bc8cff;font-size:15px;margin:24px 0 8px;">Tiger Login (web_agent=tiger)</h3>
+<div class="flow">
+  <div class="box frontend">Frontend</div>
+  <span class="arrow">→</span>
+  <div class="box core">Core</div>
+  <span class="arrow">→</span>
+  <div class="box collector">CollectorSexy<br><span class="label">/internal/tiger/login ✅</span></div>
+  <span class="arrow">→</span>
+  <div class="box provider">getLoginTiger<br><span class="label">Puppeteer → cookie</span></div>
+  <span class="arrow">→</span>
+  <div class="box db todo">UserSession<br><span class="label">cookie_enc ❌</span></div>
+</div>
+
+<div class="flow" style="margin-top:8px; border-top:1px dashed #30363d; padding-top:16px;">
+  <div class="box frontend">Frontend</div>
+  <span class="arrow">→</span>
+  <div class="box core todo">Core<br><span class="label">fetchTigerBearer ❌</span></div>
+  <span class="arrow">→</span>
+  <div class="box provider todo">getTigerBearer<br><span class="label">HTTP → bearer</span></div>
+  <span class="arrow">→</span>
+  <div class="box db todo">UserSession<br><span class="label">bearer_enc ❌</span></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<h2>📡 2. COLLECTION FLOW</h2>
+
+<h3 style="color:#3fb950;font-size:15px;margin:16px 0 8px;">SexyGame — Polling (1.5s)</h3>
+<div class="flow">
+  <div class="box collector">RoomManager<br><span class="label">poll loop</span></div>
+  <span class="arrow">→</span>
+  <div class="box provider">GET provider API<br><span class="label">;jsessionid=xxx</span></div>
+  <span class="arrow">→</span>
+  <div class="box collector">round_result<br><span class="label">winner, cards</span></div>
+  <span class="arrow">→</span>
+  <div class="box core">POST /ingest<br><span class="label">IngestService</span></div>
+  <span class="arrow">→</span>
+  <div class="box core">updateByRound<br><span class="label">Phase 1 ✅</span></div>
+</div>
+
+<h3 style="color:#3fb950;font-size:15px;margin:24px 0 8px;">CasinoGame — Pusher WebSocket</h3>
+<div class="flow">
+  <div class="box collector">Worker<br><span class="label">Pusher.subscribe</span></div>
+  <span class="arrow">→</span>
+  <div class="box provider">game.state<br><span class="label">round data</span></div>
+  <span class="arrow">→</span>
+  <div class="box collector">processGameState<br><span class="label">parse + validate</span></div>
+  <span class="arrow">→</span>
+  <div class="box core">POST /ingest<br><span class="label">IngestService</span></div>
+  <span class="arrow">→</span>
+  <div class="box core">updateByRound<br><span class="label">Phase 1 ✅</span></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<h2>🎯 3. BET FLOW — 4 Phase</h2>
+
+<div class="phase">
+  <div class="phase-title">
+    <span class="badge badge-done">PHASE 1</span>
+    UPDATE — รับผลเกม → อัพเดต DB
+  </div>
+  <div class="flow" style="background:transparent; border:none; padding:8px 0;">
+    <div class="box core">updateByRound</div>
+    <span class="arrow">→</span>
+    <div class="box db">BotTransaction<br><span class="label">winner, winrate, status='closed'</span></div>
+    <span class="arrow">→</span>
+    <div class="box core">CardCounting<br><span class="label">next prediction</span></div>
+    <span class="arrow">→</span>
+    <div class="box core">PatternService<br><span class="label">history_winner</span></div>
+  </div>
+</div>
+
+<div class="phase todo">
+  <div class="phase-title">
+    <span class="badge badge-todo">PHASE 2</span>
+    DECIDE — ตัดสินใจแทง 🔴
+  </div>
+  <div class="flow" style="background:transparent; border:none; padding:8px 0;">
+    <div class="box decision">betRouter<br>.execute(bot, round, wr)</div>
+    <span class="arrow">→</span>
+    <div class="box decision">shouldBet<br><span class="label">bot_type + predict + winrate</span></div>
+    <span class="arrow">→</span>
+    <div class="box decision">applyOpposite<br><span class="label">กลับข้างถ้า is_opposite=true</span></div>
+    <span class="arrow">→</span>
+    <div class="box decision">resolvePayout<br><span class="label">คำนวณ win/loss</span></div>
+    <span class="arrow">→</span>
+    <div class="box" style="background:#1a3a3a; border:1px solid #39d2c0; color:#39d2c0;">
+      { action:'bet'<br>| 'skip' }
+    </div>
+  </div>
+</div>
+
+<div class="phase todo">
+  <div class="phase-title">
+    <span class="badge badge-todo">PHASE 3</span>
+    EXECUTE — ยิง bet จริง 🔴
+  </div>
+
+  <div class="matrix">
+    <div class="header"></div>
+    <div class="header">SexyGame</div>
+    <div class="header">CasinoGame</div>
+
+    <div class="header" style="background:#161b22; color:#58a6ff;">huay</div>
+    <div style="font-size:12px;">
+      POST origin/player/update/...<br>
+      <span style="color:#3fb950;">URL: ;jsessionid=xxx</span><br>
+      Content-Type: form-urlencoded
+    </div>
+    <div style="font-size:12px;">
+      POST api.casinogame.com/api/...<br>
+      <span style="color:#3fb950;">Bearer {bearer}</span><br>
+      Content-Type: vnd.api+json
+    </div>
+
+    <div class="header" style="background:#161b22; color:#bc8cff;">tiger</div>
+    <div style="font-size:12px;">
+      POST origin/player/update/...<br>
+      <span style="color:#d2991d;">Cookie: {cookie}</span><br>
+      Content-Type: form-urlencoded
+    </div>
+    <div style="font-size:12px;">
+      POST api.funcg168.com/api/...<br>
+      <span style="color:#d2991d;">Bearer {bearer}</span><br>
+      Content-Type: vnd.api+json
+    </div>
+  </div>
+
+  <div class="flow" style="background:transparent; border:none; padding:8px 0;">
+    <div class="box decision">BetExecutor<br>.placeBet()</div>
+    <span class="arrow">→</span>
+    <div class="box db">decrypt<br>UserSession</div>
+    <span class="arrow">→</span>
+    <div class="box decision">build config<br><span class="label">4 combinations</span></div>
+    <span class="arrow">→</span>
+    <div class="box provider">POST bet<br><span class="label">provider API</span></div>
+    <span class="arrow">→</span>
+    <div class="box decision">{ success,<br>profit }</div>
+  </div>
+</div>
+
+<div class="phase">
+  <div class="phase-title">
+    <span class="badge badge-partial">PHASE 4</span>
+    SETTLE — บันทึกผล + broadcast
+  </div>
+  <div class="flow" style="background:transparent; border:none; padding:8px 0;">
+    <div class="box core">update<br>UserTransaction</div>
+    <span class="arrow">→</span>
+    <div class="box db">bet_result<br>status='closed'</div>
+    <span class="arrow">→</span>
+    <div class="box core">Bot.total_profit<br>+= profit</div>
+    <span class="arrow">→</span>
+    <div class="box core">shouldBotStop<br><span class="label">target/loss check</span></div>
+    <span class="arrow">→</span>
+    <div class="box frontend">Socket.io<br>broadcast ✅</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<h2>⏱️ 4. TIMELINE (1 รอบเกม)</h2>
+
+<div class="flow" style="flex-wrap:nowrap; overflow-x:auto;">
+  <div class="box" style="background:#21262d; border:1px solid #30363d;">t=0.0s<br>poll</div>
+  <span class="arrow">→</span>
+  <div class="box collector">t=0.1s<br>ingest</div>
+  <span class="arrow">→</span>
+  <div class="box core">t=0.3s<br>update<br>winner</div>
+  <span class="arrow">→</span>
+  <div class="box decision">t=0.4s<br>betRouter<br>decide</div>
+  <span class="arrow">→</span>
+  <div class="box decision">t=0.5s<br>placeBet</div>
+  <span class="arrow">→</span>
+  <div class="box provider">t=0.8s<br>response</div>
+  <span class="arrow">→</span>
+  <div class="box core">t=0.9s<br>settle</div>
+  <span class="arrow">→</span>
+  <div class="box frontend">t=1.0s<br>broadcast</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<h2>📋 5. STATUS SUMMARY</h2>
+
+<div class="matrix">
+  <div class="header">Task</div><div class="header">Agent</div><div class="header">Status</div>
+  <div>CollectorCasino /internal/login</div><div>@h</div><div><span class="status-dot dot-red"></span>🔴 P0</div>
+  <div>Wire betRouter → updateByRound</div><div>@c</div><div><span class="status-dot dot-red"></span>🔴 P0</div>
+  <div>BetExecutorService</div><div>@c</div><div><span class="status-dot dot-red"></span>🔴 P0</div>
+  <div>Tiger bearer fetch</div><div>@s / @c</div><div><span class="status-dot dot-yellow"></span>🟡 P1</div>
+  <div>cookie_enc + access_token_enc</div><div>@c</div><div><span class="status-dot dot-yellow"></span>🟡 P1</div>
+  <div>ProviderSessionService tiger</div><div>@c</div><div><span class="status-dot dot-yellow"></span>🟡 P1</div>
+  <div>Frontend /setup page</div><div>@f</div><div><span class="status-dot dot-yellow"></span>🟢 P2</div>
+</div>
+
+</body>
+</html>
